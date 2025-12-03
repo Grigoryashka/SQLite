@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="UTF-8"?><sqlb_project><db path="C:/Users/victo/3D Objects/DBrowser/DB_Projects/Test.db" readonly="0" foreign_keys="1" case_sensitive_like="0" temp_store="0" wal_autocheckpoint="1000" synchronous="2"/><attached/><window><main_tabs open="structure pragmas browser query" current="3"/></window><tab_structure><column_width id="0" width="300"/><column_width id="1" width="0"/><column_width id="2" width="125"/><column_width id="3" width="4241"/><column_width id="4" width="0"/><expanded_item id="0" parent="1"/><expanded_item id="1" parent="1"/><expanded_item id="2" parent="1"/><expanded_item id="3" parent="1"/></tab_structure><tab_browse><current_table name="4,8:mainACCOUNTS"/><default_encoding codec=""/><browse_table_settings><table schema="main" name="ACCOUNTS" show_row_id="0" encoding="" plot_x_axis="" unlock_view_pk="_rowid_"><sort/><column_widths><column index="1" value="52"/><column index="2" value="292"/><column index="3" value="69"/><column index="4" value="115"/><column index="5" value="113"/><column index="6" value="121"/><column index="7" value="136"/><column index="8" value="187"/></column_widths><filter_values/><conditional_formats/><row_id_formats/><display_formats/><hidden_columns/><plot_y_axes/><global_filter/></table><table schema="main" name="CLIENTS" show_row_id="0" encoding="" plot_x_axis="" unlock_view_pk="_rowid_"><sort/><column_widths><column index="1" value="52"/><column index="2" value="195"/><column index="3" value="300"/><column index="4" value="155"/><column index="5" value="300"/><column index="6" value="300"/></column_widths><filter_values/><conditional_formats/><row_id_formats/><display_formats/><hidden_columns/><plot_y_axes/><global_filter/></table><table schema="main" name="PRODUCTS" show_row_id="0" encoding="" plot_x_axis="" unlock_view_pk="_rowid_"><sort/><column_widths><column index="1" value="52"/><column index="2" value="178"/><column index="3" value="300"/><column index="4" value="115"/><column index="5" value="113"/><column index="6" value="121"/></column_widths><filter_values/><conditional_formats/><row_id_formats/><display_formats/><hidden_columns/><plot_y_axes/><global_filter/></table><table schema="main" name="PRODUCT_TYPE" show_row_id="0" encoding="" plot_x_axis="" unlock_view_pk="_rowid_"><sort/><column_widths><column index="1" value="52"/><column index="2" value="106"/><column index="3" value="122"/><column index="4" value="102"/><column index="5" value="105"/></column_widths><filter_values/><conditional_formats/><row_id_formats/><display_formats/><hidden_columns/><plot_y_axes/><global_filter/></table><table schema="main" name="RECORDS" show_row_id="0" encoding="" plot_x_axis="" unlock_view_pk="_rowid_"><sort/><column_widths><column index="1" value="52"/><column index="2" value="52"/><column index="3" value="61"/><column index="4" value="87"/><column index="5" value="112"/></column_widths><filter_values/><conditional_formats/><row_id_formats/><display_formats/><hidden_columns/><plot_y_axes/><global_filter/></table><table schema="main" name="TARIFS" show_row_id="0" encoding="" plot_x_axis="" unlock_view_pk="_rowid_"><sort/><column_widths><column index="1" value="52"/><column index="2" value="248"/><column index="3" value="55"/></column_widths><filter_values/><conditional_formats/><row_id_formats/><display_formats/><hidden_columns/><plot_y_axes/><global_filter/></table><table schema="main" name="sqlite_sequence" show_row_id="0" encoding="" plot_x_axis="" unlock_view_pk="_rowid_"><sort/><column_widths><column index="1" value="57"/><column index="2" value="52"/></column_widths><filter_values/><conditional_formats/><row_id_formats/><display_formats/><hidden_columns/><plot_y_axes/><global_filter/></table></browse_table_settings></tab_browse><tab_sql><sql name="CREATE TABLES">SELECT CREATE TABLE IF NOT EXISTS CLIENTS (
+	ID INTEGER PRIMARY KEY, -- уникальный идентификатор (первичный ключ);
+	NAME TEXT(1000), -- ФИО клиента;
+	PLACE_OF_BIRTH TEXT(1000), -- место рождения клиента;
+	DATE_OF_BIRTH TEXT, -- дата рождения клиента;
+	ADDRESS TEXT(1000), -- адрес проживания клиента;
+	PASSPORT TEXT(100) -- паспортные данные клиента;
+);
+
+CREATE TABLE IF NOT EXISTS TARIFS (
+	ID INTEGER PRIMARY KEY, -- уникальный идентификатор (первичный ключ);
+	NAME TEXT(100), -- наименование тарифа;
+	COST INTEGER -- сумма тарифа;
+);
+
+CREATE TABLE IF NOT EXISTS PRODUCT_TYPE (
+	ID INTEGER PRIMARY KEY, -- уникальный идентификатор (первичный ключ);
+	NAME TEXT(100), -- наименование типа продукта;
+	BEGIN_DATE TEXT, -- дата начала действия типа продукта;
+	END_DATE TEXT, -- дата окончания действия типа продукта;
+	TARIF_REF INTEGER, -- ссылка на тариф;
+	FOREIGN KEY (TARIF_REF) REFERENCES TARIFS(ID)
+);
+
+CREATE TABLE IF NOT EXISTS PRODUCTS (
+	ID INTEGER PRIMARY KEY, -- уникальный идентификатор (первичный ключ);
+	PRODUCT_TYPE_ID INTEGER, -- ссылка на тип продукта;
+	NAME TEXT(100), -- наименование продукта;
+	CLIENT_REF INTEGER, -- ссылка на клиента;
+	OPEN_DATE TEXT, -- дата открытия продукта;
+	CLOSE_DATE TEXT, -- дата закрытия продукта;
+	FOREIGN KEY (PRODUCT_TYPE_ID) REFERENCES PRODUCT_TYPE(ID),
+	FOREIGN KEY (CLIENT_REF) REFERENCES CLIENTS(ID)
+);
+
+CREATE TABLE IF NOT EXISTS ACCOUNTS (
+	ID INTEGER PRIMARY KEY, -- уникальный идентификатор (первичный ключ);
+	NAME TEXT(100), -- наименование счета;
+	SALDO INTEGER, -- остаток по счету;
+	CLIENT_REF INTEGER, -- ссылка на клиента;
+	OPEN_DATE TEXT, -- дата открытия счета;
+	CLOSE_DATE TEXT, -- дата закрытия счета;
+	PRODUCT_REF INTEGER, -- ссылка на продукт, в рамках которого открыт счет;
+	ACC_NUM TEXT(25), -- номер счета;
+	FOREIGN KEY (PRODUCT_REF) REFERENCES PRODUCTS(ID),
+	FOREIGN KEY (CLIENT_REF) REFERENCES CLIENTS(ID)
+);
+
+CREATE TABLE IF NOT EXISTS RECORDS (
+	ID INTEGER PRIMARY KEY, -- уникальный идентификатор (первичный ключ);
+	DT INTEGER, -- признак дебетования счета, может принимать значения 1 и 0, в случае когда значение равно 1 - остаток по счету уменьшается (дебет), в случае когда значение равно 0 - остаток по счету увеличивается (кредит);
+	&quot;SUM&quot; INTEGER, -- сумма операции;
+	ACC_REF INTEGER, -- ссылка на счет, по которому происходит движение;
+	OPER_DATE TEXT, -- дата операции;
+	FOREIGN KEY (ACC_REF) REFERENCES ACCOUNTS(ID)
+);
+
+
+
+
+
+</sql><sql name="INSERT DATA">insert into tarifs values (1,'Тариф за выдачу кредита', 10);
+insert into tarifs values (2,'Тариф за открытие счета', 10);
+insert into tarifs values (3,'Тариф за обслуживание карты', 10);
+
+insert into product_type values (1, 'КРЕДИТ', '01.01.2018', null, 1);
+insert into product_type values (2, 'ДЕПОЗИТ', '01.01.2018', null, 2);
+insert into product_type values (3, 'КАРТА', '01.01.2018', null, 3);
+
+insert into clients values (1, 'Сидоров Иван Петрович', 'Россия, Московская облать, г. Пушкин', '01.01.2001', 'Россия, Московская облать, г. Пушкин, ул. Грибоедова, д. 5', '2222 555555, выдан ОВД г. Пушкин, 10.01.2015');
+insert into clients values (2, 'Иванов Петр Сидорович', 'Россия, Московская облать, г. Клин', '01.01.2001', 'Россия, Московская облать, г. Клин, ул. Мясникова, д. 3', '4444 666666, выдан ОВД г. Клин, 10.01.2015');
+insert into clients values (3, 'Петров Сидор Иванович', 'Россия, Московская облать, г. Балашиха', '01.01.2001', 'Россия, Московская облать, г. Балашиха, ул. Пушкина, д. 7', '4444 666666, выдан ОВД г. Клин, 10.01.2015');
+
+insert into products values (1, 1, 'Кредитный договор с Сидоровым И.П.', 1, '01.06.2015', null);
+insert into products values (2, 2, 'Депозитный договор с Сидоровым И.П.', 2, '01.08.2017', null);
+insert into products values (3, 3, 'Карточный договор с Сидоровым И.П.', 3, '01.08.2017', null);
+
+
+insert into accounts values (1, 'Кредитный счет для Сидорова И.П.', -2000, 1, '01.06.2015', null, 1, '45502810401020000022');
+insert into accounts values (2, 'Депозитный счет для Сидорова И.П.', 6000, 2, '01.08.2017', null, 2, '42301810400000000001');
+insert into accounts values (3, 'Карточный счет для Сидорова И.П.', 8000, 3, '01.08.2017', null, 3, '40817810700000000001');
+
+insert into records values (1, 1, 5000, 1, '01.06.2015');
+insert into records values (2, 0, 1000, 1, '01.07.2015');
+insert into records values (3, 0, 2000, 1, '01.08.2015');
+insert into records values (4, 0, 3000, 1, '01.09.2015');
+insert into records values (5, 1, 5000, 1, '01.10.2015');
+insert into records values (6, 0, 3000, 1, '01.10.2015');
+
+insert into records values (7, 0, 10000, 2, '01.08.2017');
+insert into records values (8, 1, 1000, 2, '05.08.2017');
+insert into records values (9, 1, 2000, 2, '21.09.2017');
+insert into records values (10, 1, 5000, 2, '24.10.2017');
+insert into records values (11, 0, 6000, 2, '26.11.2017');
+
+insert into records values (12, 0, 120000, 3, '08.09.2017');
+insert into records values (13, 1, 1000, 3, '05.10.2017');
+insert into records values (14, 1, 2000, 3, '21.10.2017');
+insert into records values (15, 1, 5000, 3, '24.10.2017');
+</sql><sql name="4">SELECT a.NAME AS &quot;Наименование счета&quot;, a.SALDO AS &quot;Остаток по счету&quot;, a.OPEN_DATE AS &quot;Дата открытия счета&quot;, a.ACC_NUM AS &quot;Номер счета&quot;, c.NAME AS &quot;Имя клиента&quot;, c.ADDRESS AS &quot;Адрес клиента&quot;, c.PASSPORT AS &quot;Паспортные данные клиента&quot;
+FROM ACCOUNTS AS a
+JOIN PRODUCT_TYPE pt
+ON a.PRODUCT_REF = pt.ID
+JOIN CLIENTS c 
+ON a.CLIENT_REF = c.ID
+WHERE pt.NAME = &quot;ДЕПОЗИТ&quot; AND c.ID NOT IN
+(
+	SELECT p.CLIENT_REF
+	FROM PRODUCTS AS p
+	JOIN PRODUCT_TYPE pt
+	ON p.PRODUCT_TYPE_ID = pt.ID
+	WHERE pt.NAME = &quot;КРЕДИТ&quot;
+);</sql><sql name="5">SELECT avg(r.&quot;SUM&quot;) AS &quot;Средняя сумма&quot;, r.OPER_DATE AS &quot;Дата операции&quot;, a.ACC_NUM AS &quot;Номер счета&quot;, pt.NAME AS &quot;Тип продукта&quot;
+FROM RECORDS r
+JOIN ACCOUNTS a
+ON r.ACC_REF = a.ID
+JOIN PRODUCT_TYPE pt
+ON a.PRODUCT_REF = pt.ID
+GROUP BY r.OPER_DATE, pt.NAME;
+</sql><sql name="6">SELECT c.NAME, SUM(r.&quot;SUM&quot;) AS &quot;Сумма операций&quot;, SUBSTR(r.OPER_DATE, 7, 4) || '-' || SUBSTR(r.OPER_DATE, 4, 2) || '-' || SUBSTR(r.OPER_DATE, 1, 2) AS &quot;Дата операции&quot;
+FROM RECORDS r
+JOIN ACCOUNTS a
+ON r.ACC_REF = a.ID
+JOIN CLIENTS c 
+ON a.CLIENT_REF = c.ID
+WHERE &quot;Дата операции&quot; BETWEEN '2017-10-05' AND '2017-11-05' -- для примпера поменял, потому что нет данных за 2025 год
+GROUP BY r.OPER_DATE, c.NAME;</sql><sql name="7">UPDATE ACCOUNTS
+SET SALDO = (
+    SELECT COALESCE(SUM(CASE WHEN r.DT = 0 THEN r.&quot;SUM&quot; ELSE -r.&quot;SUM&quot; END), 0)
+    FROM RECORDS r
+    WHERE r.ACC_REF = ACCOUNTS.ID
+);</sql><sql name="8">SELECT DISTINCT c.NAME AS &quot;ФИО клиента&quot;
+FROM CLIENTS c
+JOIN PRODUCTS p ON c.ID = p.CLIENT_REF
+JOIN PRODUCT_TYPE pt ON p.PRODUCT_TYPE_ID = pt.ID
+JOIN ACCOUNTS a ON p.ID = a.PRODUCT_REF
+WHERE pt.NAME = &quot;КРЕДИТ&quot;
+    AND p.CLOSE_DATE IS NULL
+    AND a.SALDO &gt;= 0;</sql><sql name="9">UPDATE PRODUCTS
+SET CLOSE_DATE = DATE('now')
+WHERE ID IN (
+    SELECT p.ID
+    FROM PRODUCTS p
+    JOIN PRODUCT_TYPE pt 
+	ON p.PRODUCT_TYPE_ID = pt.ID
+    JOIN ACCOUNTS a 
+	ON p.ID = a.PRODUCT_REF
+    WHERE pt.NAME = 'КРЕДИТ'
+        AND p.CLOSE_DATE IS NULL
+        AND a.SALDO &gt;= 0
+        AND (
+            SELECT COUNT(*)
+            FROM RECORDS r
+            WHERE r.ACC_REF = a.ID AND r.DT = 1
+        ) = 1
+);</sql><sql name="10">UPDATE PRODUCT_TYPE
+SET END_DATE = DATE('now')
+WHERE END_DATE IS NULL
+	AND ID IN (
+		SELECT pt.ID
+		FROM PRODUCT_TYPE pt
+		LEFT JOIN PRODUCTS p
+		ON pt.ID = p.PRODUCT_TYPE_ID
+		LEFT JOIN ACCOUNTS a
+		ON p.ID = a.PRODUCT_REF
+		LEFT JOIN RECORDS r
+		ON a.ID = r.ACC_REF
+		GROUP BY pt.ID
+		HAVING 
+			MAX(r.OPER_DATE) IS NULL 
+			OR MAX(r.OPER_DATE) &lt; DATE('now', '-1 month')
+	);</sql><sql name="11">ALTER TABLE PRODUCTS ADD COLUMN CONTRACT_SUM INTEGER;
+
+UPDATE PRODUCTS
+SET CONTRACT_SUM = (
+    SELECT MAX(r.&quot;SUM&quot;)
+    FROM ACCOUNTS a
+    JOIN RECORDS r
+	ON a.ID = r.ACC_REF
+    WHERE a.PRODUCT_REF = PRODUCTS.ID
+		AND r.DT = 1
+)
+WHERE PRODUCT_TYPE_ID = (SELECT ID FROM PRODUCT_TYPE WHERE NAME = &quot;КРЕДИТ&quot;);
+
+UPDATE PRODUCTS
+SET CONTRACT_SUM = (
+    SELECT MAX(r.&quot;SUM&quot;)
+    FROM ACCOUNTS a
+    JOIN RECORDS r ON a.ID = r.ACC_REF
+    WHERE a.PRODUCT_REF = PRODUCTS.ID
+		AND r.DT = 0
+)
+WHERE PRODUCT_TYPE_ID = (SELECT ID FROM PRODUCT_TYPE WHERE NAME = &quot;ДЕПОЗИТ&quot;);
+
+UPDATE PRODUCTS
+SET CONTRACT_SUM = (
+    SELECT MAX(r.&quot;SUM&quot;)
+    FROM ACCOUNTS a
+    JOIN RECORDS r ON a.ID = r.ACC_REF
+    WHERE a.PRODUCT_REF = PRODUCTS.ID
+		AND r.DT = 0
+)
+WHERE PRODUCT_TYPE_ID = (SELECT ID FROM PRODUCT_TYPE WHERE NAME = &quot;КАРТА&quot;);
+</sql><current_tab id="9"/></tab_sql></sqlb_project>
